@@ -1,0 +1,91 @@
+rules_version = '2';
+
+// Qarzdorlar security rules.
+// Only members of a store can see or change its data. A user joins a store
+// by writing their own member document with the store's code.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function doc(path) {
+      return /databases/$(database)/documents/$(path);
+    }
+
+    function isMember(storeId) {
+      return signedIn() &&
+        exists(doc('stores/' + storeId + '/members/' + request.auth.uid));
+    }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Code -> store lookup used when joining. Readable one by one, never listed.
+    match /storeCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['storeId'])
+        && getAfter(doc('stores/' + request.resource.data.storeId)).data.code == code
+        && getAfter(doc('stores/' + request.resource.data.storeId)).data.createdBy == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /stores/{storeId} {
+      allow read: if isMember(storeId);
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.code is string
+        && getAfter(doc('storeCodes/' + request.resource.data.code)).data.storeId == storeId
+        && existsAfter(doc('stores/' + storeId + '/members/' + request.auth.uid));
+      allow update: if isMember(storeId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'reminderTemplate']);
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow read: if isMember(storeId);
+        // Join (or re-join) only as yourself and only with the right code.
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.code is string
+          && getAfter(doc('storeCodes/' + request.resource.data.code)).data.storeId == storeId;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+
+      match /debtors/{debtorId} {
+        allow read: if isMember(storeId);
+        allow create: if isMember(storeId)
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.balance == 0
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0;
+        allow update: if isMember(storeId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'phone', 'note', 'archived', 'balance', 'lastActivityAt'])
+          && request.resource.data.balance is int;
+        allow delete: if false;
+
+        match /entries/{entryId} {
+          allow read: if isMember(storeId);
+          allow create: if isMember(storeId)
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.storeId == storeId
+            && request.resource.data.debtorId == debtorId
+            && request.resource.data.type in ['debt', 'payment']
+            && request.resource.data.amount is int
+            && request.resource.data.amount > 0;
+          allow update: if false;
+          allow delete: if isMember(storeId);
+        }
+      }
+    }
+
+    // Reports query entries of one store across debtors.
+    match /{path=**}/entries/{entryId} {
+      allow read: if isMember(resource.data.storeId);
+    }
+  }
+}

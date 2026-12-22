@@ -1,25 +1,18 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'core/locale_controller.dart';
-import 'l10n/app_localizations.dart';
+import 'app.dart';
+import 'firebase_options.dart';
 
-void main() {
-  runApp(const QarzdorlarApp());
-}
-
-class QarzdorlarApp extends StatelessWidget {
-  const QarzdorlarApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      supportedLocales: appLocales,
-      localizationsDelegates: appLocalizationsDelegates,
-      home: Builder(
-        builder: (context) =>
-            Scaffold(body: Center(child: Text(AppLocalizations.of(context).appTitle))),
-      ),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Keep working without internet; writes sync when the network returns.
+  FirebaseFirestore.instance.settings = const Settings(
+    persistenceEnabled: true,
+    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+  );
+  runApp(const ProviderScope(child: QarzdorlarApp()));
 }

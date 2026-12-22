@@ -7,6 +7,8 @@ import 'features/auth/login_screen.dart';
 import 'features/debtors/debtor_screen.dart';
 import 'features/debtors/debtors_screen.dart';
 import 'features/entries/entry_form_screen.dart';
+import 'features/reports/reports_screen.dart';
+import 'features/settings/settings_screen.dart';
 import 'features/auth/register_screen.dart';
 import 'features/store/store_select_screen.dart';
 import 'providers.dart';
@@ -64,6 +66,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// Routes of the signed-in part of the app (debtors, reports, settings).
 final List<RouteBase> appRoutes = [
   GoRoute(path: '/', builder: (_, _) => const DebtorsScreen()),
+  GoRoute(path: '/reports', builder: (_, _) => const ReportsScreen()),
+  GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
   GoRoute(
     path: '/debtor/:id',
     builder: (_, state) => DebtorScreen(debtorId: state.pathParameters['id']!),

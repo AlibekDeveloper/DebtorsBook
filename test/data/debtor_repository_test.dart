@@ -53,4 +53,11 @@ void main() {
     final list = await repo.watchDebtors('s1').first;
     expect(list.map((d) => d.name).toSet(), {'A', 'B'});
   });
+
+  test('addDebtor with pre-generated id uses that id', () async {
+    final id = repo.newDebtorId('s1');
+    final returned = await repo.addDebtor('s1', id: id, name: 'Aziz', uid: 'u1');
+    expect(returned, id);
+    expect((await db.doc('stores/s1/debtors/$id').get()).exists, isTrue);
+  });
 }

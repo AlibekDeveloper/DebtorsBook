@@ -22,8 +22,13 @@ class DebtorRepository {
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
   }
 
+  /// A fresh document id, so the UI can navigate before the write is
+  /// acknowledged by the server (writes complete only online).
+  String newDebtorId(String storeId) => _debtors(storeId).doc().id;
+
   Future<String> addDebtor(
     String storeId, {
+    String? id,
     required String name,
     String? phone,
     String? note,
@@ -31,7 +36,7 @@ class DebtorRepository {
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) throw ArgumentError.value(name, 'name');
-    final ref = _debtors(storeId).doc();
+    final ref = _debtors(storeId).doc(id);
     final now = Timestamp.now();
     await ref.set({
       'name': trimmed,

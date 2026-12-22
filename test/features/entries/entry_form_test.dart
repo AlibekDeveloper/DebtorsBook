@@ -104,4 +104,20 @@ void main() {
     expect(find.textContaining('Yozdi: Vali'), findsOneWidget);
     expect(find.textContaining('naqd'), findsOneWidget);
   });
+
+  testWidgets('double tap on save records only one entry', (tester) async {
+    final f = await Fixture.create();
+    final id = await f.addDebtor('Aziz');
+    await pumpLocalized(
+        tester, EntryFormScreen(debtorId: id, type: EntryType.debt),
+        overrides: f.overrides);
+    await tester.enterText(find.byKey(const Key('amountField')), '1000');
+    await tester.tap(find.byKey(const Key('saveEntryButton')));
+    await tester.tap(find.byKey(const Key('saveEntryButton')));
+    await tester.pumpAndSettle();
+    final entries =
+        await f.db.collection('stores/s1/debtors/$id/entries').get();
+    expect(entries.docs.length, 1);
+    expect(await balanceOf(f, id), 1000);
+  });
 }

@@ -25,6 +25,7 @@ class _EntryFormScreenState extends ConsumerState<EntryFormScreen> {
   final _amount = TextEditingController();
   final _note = TextEditingController();
   DateTime _date = DateTime.now();
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -48,12 +49,21 @@ class _EntryFormScreenState extends ConsumerState<EntryFormScreen> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
+    // After a successful save the form stays locked: it is closing anyway.
+    final saved = await _doSave();
+    if (!saved && mounted) setState(() => _saving = false);
+  }
+
+  /// Returns true when the entry was recorded.
+  Future<bool> _doSave() async {
     final l = AppLocalizations.of(context);
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) return false;
     final amount = parseAmount(_amount.text)!;
     final storeId = ref.read(activeStoreIdProvider);
     final uid = ref.read(authStateProvider).value?.uid;
-    if (storeId == null || uid == null) return;
+    if (storeId == null || uid == null) return false;
 
     if (widget.type == EntryType.payment) {
       final balance = ref.read(debtorProvider(widget.debtorId)).value?.balance ?? 0;
@@ -74,7 +84,7 @@ class _EntryFormScreenState extends ConsumerState<EntryFormScreen> {
             ],
           ),
         );
-        if (ok != true || !mounted) return;
+        if (ok != true || !mounted) return false;
       }
     }
 
@@ -89,6 +99,7 @@ class _EntryFormScreenState extends ConsumerState<EntryFormScreen> {
           userName: ref.read(currentUserNameProvider),
         ));
     if (mounted) await Navigator.of(context).maybePop();
+    return true;
   }
 
   @override

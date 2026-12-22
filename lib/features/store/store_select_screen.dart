@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/fire_and_forget.dart';
 import '../../data/store_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
@@ -92,11 +93,14 @@ class _StoreSelectScreenState extends ConsumerState<StoreSelectScreen> {
                   title: Text(s.name),
                   subtitle: Text(s.code),
                   trailing: s.id == activeId ? const Icon(Icons.check) : null,
-                  onTap: () async {
+                  onTap: () {
                     final uid = ref.read(authStateProvider).value?.uid;
                     if (uid == null) return;
-                    await ref.read(userRepositoryProvider).setActiveStore(uid, s.id);
-                    if (context.mounted) context.go('/');
+                    // Not awaited: offline the future never completes.
+                    fireAndForget(ref
+                        .read(userRepositoryProvider)
+                        .setActiveStore(uid, s.id));
+                    context.go('/');
                   },
                 ),
               ),

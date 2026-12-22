@@ -51,4 +51,36 @@ void main() {
     expect(tester.widget<Text>(find.byKey(const Key('outstandingValue'))).data,
         "300 so'm");
   });
+
+  testWidgets('reopening reports shows entries added meanwhile',
+      (tester) async {
+    final f = await Fixture.create();
+    final id = await f.addDebtor('Aziz');
+    final show = ValueNotifier(true);
+    await pumpLocalized(
+        tester,
+        ValueListenableBuilder<bool>(
+          valueListenable: show,
+          builder: (_, v, _) => v ? const ReportsScreen() : const SizedBox(),
+        ),
+        overrides: f.overrides);
+    expect(tester.widget<Text>(find.byKey(const Key('lentValue'))).data,
+        "0 so'm");
+
+    show.value = false;
+    await tester.pumpAndSettle();
+    await f.db.collection('stores/s1/debtors/$id/entries').add({
+      'storeId': 's1',
+      'debtorId': id,
+      'type': 'debt',
+      'amount': 700,
+      'date': DateTime.now(),
+      'createdBy': 'u1',
+      'createdByName': 'Ali',
+    });
+    show.value = true;
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.byKey(const Key('lentValue'))).data,
+        "700 so'm");
+  });
 }

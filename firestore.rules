@@ -78,7 +78,9 @@ service cloud.firestore {
             && request.resource.data.amount is int
             && request.resource.data.amount > 0;
           allow update: if false;
-          allow delete: if isMember(storeId);
+          // `resource != null`: deleting an already deleted entry is rejected,
+          // so its balance reversal (same batch) is not applied twice.
+          allow delete: if isMember(storeId) && resource != null;
         }
       }
     }

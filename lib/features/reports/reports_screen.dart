@@ -25,7 +25,7 @@ enum ReportPeriod { today, week, month, custom }
 }
 
 final _periodEntriesProvider =
-    FutureProvider.family<List<Entry>, (DateTime, DateTime)>((ref, range) {
+    FutureProvider.autoDispose.family<List<Entry>, (DateTime, DateTime)>((ref, range) {
   final storeId = ref.watch(activeStoreIdProvider);
   if (storeId == null) return const [];
   return ref

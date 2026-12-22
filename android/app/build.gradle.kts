@@ -29,6 +29,11 @@ android {
         versionName = flutter.versionName
     }
 
+    lint {
+        // Release lint needs several GB of RAM and crashed on 14 GB machines.
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

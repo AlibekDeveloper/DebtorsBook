@@ -18,6 +18,7 @@
   "authWrongCredentials": "Email yoki parol notoʻgʻri",
   "authEmailInUse": "Bu email allaqachon roʻyxatdan oʻtgan",
   "authNetwork": "Internet aloqasi yoʻq",
+  "authTimeout": "Server javob bermadi. Internetni tekshirib, qayta urinib koʻring",
   "authUnknown": "Xatolik yuz berdi. Qayta urinib koʻring",
 
   "storeSelectTitle": "Doʻkon",

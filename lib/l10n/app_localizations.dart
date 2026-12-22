@@ -198,6 +198,12 @@ abstract class AppLocalizations {
   /// **'Internet aloqasi yoʻq'**
   String get authNetwork;
 
+  /// No description provided for @authTimeout.
+  ///
+  /// In uz, this message translates to:
+  /// **'Server javob bermadi. Internetni tekshirib, qayta urinib koʻring'**
+  String get authTimeout;
+
   /// No description provided for @authUnknown.
   ///
   /// In uz, this message translates to:

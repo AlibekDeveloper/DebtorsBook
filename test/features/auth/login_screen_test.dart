@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -65,6 +67,15 @@ void main() {
             l, FirebaseAuthException(code: 'network-request-failed')),
         'Нет подключения к интернету');
     expect(authErrorMessage(l, Exception('x')),
-        'Произошла ошибка. Попробуйте ещё раз');
+        startsWith('Произошла ошибка. Попробуйте ещё раз'));
+  });
+
+  test('authErrorMessage adds the code of unknown errors and maps timeouts',
+      () async {
+    final l = await AppLocalizations.delegate.load(const Locale('uz'));
+    expect(authErrorMessage(l, FirebaseAuthException(code: 'internal-error')),
+        contains('internal-error'));
+    expect(authErrorMessage(l, TimeoutException('x')),
+        contains('Server javob bermadi'));
   });
 }

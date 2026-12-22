@@ -61,6 +61,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authNetwork => 'Нет подключения к интернету';
 
   @override
+  String get authTimeout =>
+      'Сервер не ответил. Проверьте интернет и попробуйте ещё раз';
+
+  @override
   String get authUnknown => 'Произошла ошибка. Попробуйте ещё раз';
 
   @override

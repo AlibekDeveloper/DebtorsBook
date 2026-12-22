@@ -18,6 +18,7 @@
   "authWrongCredentials": "Неверный email или пароль",
   "authEmailInUse": "Этот email уже зарегистрирован",
   "authNetwork": "Нет подключения к интернету",
+  "authTimeout": "Сервер не ответил. Проверьте интернет и попробуйте ещё раз",
   "authUnknown": "Произошла ошибка. Попробуйте ещё раз",
 
   "storeSelectTitle": "Магазин",

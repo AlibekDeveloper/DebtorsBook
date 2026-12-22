@@ -35,8 +35,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref.read(authProvider).signInWithEmailAndPassword(
-          email: _email.text.trim(), password: _password.text);
+      await ref
+          .read(authProvider)
+          .signInWithEmailAndPassword(
+              email: _email.text.trim(), password: _password.text)
+          .timeout(authTimeout);
     } catch (e) {
       if (mounted) setState(() => _error = authErrorMessage(l, e));
     } finally {

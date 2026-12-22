@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../l10n/app_localizations.dart';
 
+/// How long sign-in and sign-up wait for Firebase before giving up.
+const authTimeout = Duration(seconds: 30);
+
 String authErrorMessage(AppLocalizations l, Object error) {
+  if (error is TimeoutException) return l.authTimeout;
   if (error is FirebaseAuthException) {
     switch (error.code) {
       case 'wrong-password':
@@ -17,8 +23,10 @@ String authErrorMessage(AppLocalizations l, Object error) {
       case 'weak-password':
         return l.passwordTooShort;
     }
+    // Show the code so an unexpected failure can be diagnosed from a screenshot.
+    return '${l.authUnknown} (${error.code})';
   }
-  return l.authUnknown;
+  return '${l.authUnknown} ($error)';
 }
 
 String? validateEmail(AppLocalizations l, String? v) {

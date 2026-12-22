@@ -18,6 +18,7 @@
   "authWrongCredentials": "Email ёки парол нотўғри",
   "authEmailInUse": "Бу email аллақачон рўйхатдан ўтган",
   "authNetwork": "Интернет алоқаси йўқ",
+  "authTimeout": "Сервер жавоб бермади. Интернетни текшириб, қайта уриниб кўринг",
   "authUnknown": "Хатолик юз берди. Қайта уриниб кўринг",
 
   "storeSelectTitle": "Дўкон",

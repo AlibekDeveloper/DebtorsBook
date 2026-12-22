@@ -61,6 +61,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get authNetwork => 'Internet aloqasi yoʻq';
 
   @override
+  String get authTimeout =>
+      'Server javob bermadi. Internetni tekshirib, qayta urinib koʻring';
+
+  @override
   String get authUnknown => 'Xatolik yuz berdi. Qayta urinib koʻring';
 
   @override
@@ -348,6 +352,10 @@ class AppLocalizationsUzCyrl extends AppLocalizationsUz {
 
   @override
   String get authNetwork => 'Интернет алоқаси йўқ';
+
+  @override
+  String get authTimeout =>
+      'Сервер жавоб бермади. Интернетни текшириб, қайта уриниб кўринг';
 
   @override
   String get authUnknown => 'Хатолик юз берди. Қайта уриниб кўринг';

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/fire_and_forget.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import 'auth_errors.dart';
@@ -41,10 +42,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       final email = _email.text.trim();
       final cred = await ref
           .read(authProvider)
-          .createUserWithEmailAndPassword(email: email, password: _password.text);
+          .createUserWithEmailAndPassword(email: email, password: _password.text)
+          .timeout(authTimeout);
       final user = cred.user!;
-      await user.updateDisplayName(name);
-      await ref.read(userRepositoryProvider).ensureUser(user.uid, name, email);
+      // Profile writes complete only after the server answers; do not block
+      // the screen on them (Firestore keeps them queued).
+      fireAndForget(user.updateDisplayName(name));
+      fireAndForget(
+          ref.read(userRepositoryProvider).ensureUser(user.uid, name, email));
     } catch (e) {
       if (mounted) setState(() => _error = authErrorMessage(l, e));
     } finally {
@@ -101,7 +106,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     FilledButton(
                       key: const Key('registerButton'),
                       onPressed: _busy ? null : _register,
-                      child: Text(l.register),
+                      child: _busy
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text(l.register),
                     ),
                     TextButton(
                         onPressed: () => context.go('/login'),

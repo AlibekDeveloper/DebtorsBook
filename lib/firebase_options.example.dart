@@ -1,10 +1,11 @@
 // Placeholder Firebase configuration.
 //
-// Copy this file to `lib/firebase_options.dart` so the project compiles,
+// Copy this file to `lib/firebase_options.dart` (prod) and
+// `lib/firebase_options_demo.dart` (demo) so the project compiles,
 // or (recommended) generate the real one with:
 //   dart pub global activate flutterfire_cli
 //   flutterfire configure
-// `lib/firebase_options.dart` is gitignored.
+// Both copies are gitignored.
 // ignore_for_file: type=lint
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'

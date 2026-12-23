@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "debtorsbookdemo",
+    "demo": "debtorsbookdemo",
+    "prod": "qarzdorlar-9e60b"
+  }
+}

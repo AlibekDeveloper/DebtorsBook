@@ -23,40 +23,48 @@ flutter pub get
 
 ### 2. Firebase
 
-1. Создайте проект в [Firebase Console](https://console.firebase.google.com/).
-2. **Authentication → Sign-in method** → включите **Email/Password**.
-3. **Firestore Database** → создайте базу (регион, например, `europe-west`).
-4. Подключите приложение к проекту:
+У приложения две версии, каждая со своим проектом Firebase:
 
-   ```bash
-   npm install -g firebase-tools
-   firebase login
-   dart pub global activate flutterfire_cli
-   flutterfire configure --project=<ваш-project-id> --platforms=android,ios
-   ```
+| Версия | Проект Firebase | ID приложения | Файл настроек (не в git) |
+|---|---|---|---|
+| `demo` | `debtorsbookdemo` | `uz.qarzdorlar.app.demo` | `lib/firebase_options_demo.dart` |
+| `prod` | `qarzdorlar-9e60b` | `uz.qarzdorlar.app` | `lib/firebase_options.dart` |
 
-   Команда создаст `lib/firebase_options.dart`, `android/app/google-services.json`
-   и `ios/Runner/GoogleService-Info.plist`. Эти файлы не хранятся в git.
+Обе версии можно установить на один телефон. Сборка без указания версии
+обращается к демо, чтобы тестовые данные не попали в продакшен.
 
-5. Загрузите правила безопасности и индекс:
+В каждом проекте должны быть включены **Authentication → Email/Password**
+и создана база **Firestore**.
 
-   ```bash
-   firebase deploy --only firestore --project <ваш-project-id>
-   ```
+Настройки берутся из Dart-файлов, поэтому плагин `google-services` и файл
+`google-services.json` не нужны. Если `flutterfire configure` добавил их
+в `android/`, отмените эти изменения.
 
-> Без Firebase проект всё равно собирается и тестируется:
-> `cp lib/firebase_options.example.dart lib/firebase_options.dart`.
+Правила безопасности и индексы (сначала демо, потом продакшен):
+
+```bash
+firebase deploy --only firestore --project demo
+firebase deploy --only firestore --project prod
+```
+
+> Без Firebase проект всё равно собирается и тестируется: скопируйте
+> `lib/firebase_options.example.dart` в `lib/firebase_options.dart`
+> и в `lib/firebase_options_demo.dart`.
 
 ### 3. Запуск и сборка
 
 ```bash
-flutter run                 # на подключённом телефоне или эмуляторе
-flutter build apk --release # APK для Android
+flutter run --flavor demo                 # демо на телефоне или эмуляторе
+flutter build apk --release --flavor demo # app-demo-release.apk
+flutter build apk --release --flavor prod # app-prod-release.apk
 ```
 
 > **Windows:** держите проект по короткому пути (например, `C:\src\qarzdorlar`).
 > Компилятор шейдеров Flutter не поддерживает пути длиннее 260 символов,
 > а Kotlin не собирает проект с диска, подключённого через `subst`.
+
+> **iPhone:** схемы Xcode для `demo` и `prod` ещё не настроены (нужен macOS).
+> До этого сборка для iPhone обращается к демо-проекту.
 
 ## Тесты
 

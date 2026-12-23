@@ -29,6 +29,21 @@ android {
         versionName = flutter.versionName
     }
 
+    // demo: test data, own Firebase project; installs next to the real app.
+    // prod: the real app.
+    flavorDimensions += "environment"
+    productFlavors {
+        create("demo") {
+            dimension = "environment"
+            applicationIdSuffix = ".demo"
+            manifestPlaceholders["appName"] = "Qarzdorlar Demo"
+        }
+        create("prod") {
+            dimension = "environment"
+            manifestPlaceholders["appName"] = "Qarzdorlar"
+        }
+    }
+
     lint {
         // Release lint needs several GB of RAM and crashed on 14 GB machines.
         checkReleaseBuilds = false
